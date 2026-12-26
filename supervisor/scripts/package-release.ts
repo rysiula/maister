@@ -132,7 +132,7 @@ try {
       `--outfile=${join(deployedDir, "dist/main.js")}`,
     );
     if (packageName === "supervisor") {
-      for (const script of ["smoke-acp-adapter", "smoke-capability-server"])
+      for (const script of ["smoke-acp-adapter", "smoke-capability-server", "qualification-reader"])
         pnpm("--filter", "@maister/mcp", "exec", "esbuild", join(repo, "supervisor", "scripts", `${script}.ts`),
           "--bundle", "--platform=node", "--format=esm", ...externals,
           `--outfile=${join(deployedDir, "dist", `${script}.mjs`)}`);

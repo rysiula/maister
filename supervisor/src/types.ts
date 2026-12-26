@@ -599,6 +599,7 @@ export const StartSessionRequestSchema = z
     // handler auto-denies write-class tool kinds and auto-approves the
     // read-safe allow-list for the WHOLE session. Used for none/repo_read
     // platform-agent runs; scoped operational MAIster MCP requests still use HITL.
+    qualificationCheckoutSha: z.string().regex(/^(?:[0-9a-f]{40}|[0-9a-f]{64})$/).optional(),
     readOnlySession: z.boolean().optional(),
     agentKind: z.enum(["code_delivery", "operational"]).optional(),
     // B1 (execution-policy permissions=auto_approve): the requestPermission

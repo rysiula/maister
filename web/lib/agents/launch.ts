@@ -7369,8 +7369,15 @@ async function driveAgentSession(
                 ...capabilityHomeInput,
                 worktreePath: cwd,
               });
+      const qualificationCheckoutSha =
+        snapshot.adapter === "codex" &&
+        workspace === "repo_read" &&
+        run.taskQualificationSnapshot?.role === "qualifier"
+          ? run.taskQualificationSnapshot.sha
+          : undefined;
+      // The supervisor supplies the confined skill contents in this session.
       const skillPrompt =
-        packageSkillHome && cwd
+        packageSkillHome && cwd && !qualificationCheckoutSha
           ? await workspacePackageSkillsPrompt(cwd, runId)
           : "";
       const promptWithSkills =
@@ -7647,6 +7654,7 @@ async function driveAgentSession(
           // ephemeral token to the agent.
           mcpServers: [...profileMcpServers, ...projectFacade],
           // ADR-090 L1: none/repo_read agents run the whole session read-only.
+          ...(qualificationCheckoutSha && { qualificationCheckoutSha }),
           readOnlySession:
             workspace !== "worktree" && !companyContext?.installation,
           ...(companyContext?.installation && {

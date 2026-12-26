@@ -1,3 +1,4 @@
+import { qualificationReader } from "./qualification-reader";
 import { nativeEnvironment } from "./workspace-adapter-environment";
 import { bundledWindowsAdapter, nativeAdapterLaunch, windowsExecutableCandidates } from "./native-adapter-launch";
 import type { ImmutableObjectReference } from "../../runtime/command-evidence";
@@ -3845,6 +3846,8 @@ export function registerRoutes(opts: RegisterRoutesOptions): void {
               }),
             ),
           );
+          const reader = await qualificationReader(request, workspace);
+          if (reader) mcpServers.push(reader);
           let spawned: Awaited<ReturnType<typeof spawnSession>>;
 
           try {

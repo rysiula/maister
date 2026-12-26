@@ -229,6 +229,7 @@ export type CreateSessionInput = {
   // M34 (ADR-090 L1): session-scoped read-only — the supervisor auto-denies
   // write-class tool permission requests for the whole session. Used for
   // none/repo_read platform-agent runs; operational MAIster MCP retains HITL.
+  qualificationCheckoutSha?: string;
   readOnlySession?: boolean;
   agentKind?: "code_delivery" | "operational";
   // B1 (execution-policy permissions=auto_approve): the supervisor auto-selects

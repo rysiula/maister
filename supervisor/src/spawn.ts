@@ -19,6 +19,7 @@ import { claudeContextWindow } from "../../runtime/acp-context";
 
 import { workloadAnthropicCredential } from "./workload-provider-credential";
 import { captureWorkspaceFileRoot } from "./workspace-file-root";
+import { qualificationConfig, qualificationInstructions } from "./qualification-reader";
 import { preparePackageSkillHome } from "./package-skill-home";
 import { prepareProducerFiles, type ProducerFiles } from "./producer-files";
 import { HostRuntimeEventError } from "./host-runtime-errors";
@@ -225,7 +226,13 @@ export async function spawnSession(
         opts.runtimeObjectEnv?.capabilityInstructionsPath,
       outputPaths: opts.runtimeObjectEnv?.outputPaths,
     });
-    Object.assign(childEnv, await preparePackageSkillHome(request, workspace));
+    const prepared = await preparePackageSkillHome(request, workspace);
+    Object.assign(childEnv, prepared);
+    let packageInstructions = workspace.packageInstructions;
+    if (request.qualificationCheckoutSha) {
+      childEnv.CODEX_CONFIG = qualificationConfig(childEnv.CODEX_CONFIG);
+      packageInstructions = await qualificationInstructions(workspace, prepared.CODEX_HOME);
+    }
     const nativeLaunch = await protectWorkspaceProcess(workspace, nativeAdapterLaunch(binary, args));
 
     logger.info(
@@ -435,7 +442,7 @@ export async function spawnSession(
       contextMounts: workspace.contextMounts,
       runtimeOutputObjectIds: opts.runtimeObjectEnv?.outputObjectIds,
       ...(request.sealMode ? { sealMode: request.sealMode } : {}),
-      workspacePackageInstructions: workspace.packageInstructions,
+      workspacePackageInstructions: packageInstructions,
       capabilityDenyCount: 0,
       capabilityPendingWriteIds: new Set<string>(),
       repeatCount: 0,
